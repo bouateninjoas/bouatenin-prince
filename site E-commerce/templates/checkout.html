@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Livraison et commande — MarketCI{% endblock %}
+{% block content %}
+<main class="page-container checkout-page">
+  <p class="breadcrumbs"><a href="{{ url_for('home') }}">Accueil</a> › Mon panier › Livraison</p>
+  <h1 class="page-title">Finaliser ma commande</h1>
+  <div class="checkout-steps"><span class="step-active"><b>1</b> Livraison</span><span><b>2</b> Paiement</span><span><b>3</b> Confirmation</span></div>
+  <div class="checkout-layout">
+    <form class="checkout-form" data-checkout-form>
+      <h2>Adresse de livraison <small>(Côte d’Ivoire uniquement)</small></h2>
+      <div class="form-grid">
+        <label>Nom complet *<input name="customer_name" value="{{ customer.full_name if customer else '' }}" autocomplete="name" required maxlength="100"></label>
+        <label>Téléphone *<input name="phone" type="tel" value="{{ customer.phone if customer else '' }}" autocomplete="tel" placeholder="07 01 02 03 04" required maxlength="30"></label>
+        <label>Pays<select name="city"><option>Côte d’Ivoire</option></select></label>
+        <label>Ville *<select name="commune" required><option value="">Choisir une commune</option><option>Abidjan</option><option>Yamoussoukro</option><option>Bouaké</option><option>San-Pédro</option><option>Autre ville</option></select></label>
+        <label class="form-wide">Commune / quartier *<input name="address" autocomplete="street-address" placeholder="Ex. Cocody, Angré, près de ..." required maxlength="300"></label>
+        <label class="form-wide">Instructions de livraison (facultatif)<textarea name="instructions" rows="3" placeholder="Repère, heure souhaitée..." maxlength="500"></textarea></label>
+        <label class="form-wide">E-mail (facultatif)<input name="email" type="email" value="{{ customer.email if customer else '' }}" autocomplete="email"></label>
+      </div>
+      <p class="payment-note"><strong>Paiement</strong><br>Le paiement en ligne n’est pas encore activé. Votre commande sera enregistrée sans débit. Consultez le bouton Aide pour les détails.</p>
+      <button class="button button-orange checkout-submit" type="submit">Confirmer la commande <span>→</span></button>
+      <p class="checkout-error" data-checkout-error role="alert"></p>
+    </form>
+    <aside class="order-summary"><h2>Résumé de la commande</h2><div data-checkout-lines></div><div class="summary-row"><span>Frais de livraison</span><strong>{{ delivery_fee|money }} FCFA</strong></div><div class="summary-row summary-total"><span>Total à payer</span><strong data-checkout-total>—</strong></div><a class="help-inline" href="{{ url_for('help_page') }}#paiement">Aide sur le paiement →</a></aside>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ "Créer mon compte client" if mode == "register" else "Connexion client" }} — MarketCI{% endblock %}
+{% block content %}
+<main class="page-container seller-auth-page customer-auth-page">
+  <div class="seller-intro"><p class="eyebrow">MARKETCI — ESPACE CLIENT</p><h1>{{ "Retrouvez facilement vos commandes." if mode == "register" else "Bon retour sur MarketCI." }}</h1><p>Créez votre compte client pour consulter l’historique de vos achats et suivre vos commandes.</p><div class="seller-steps"><span><b>01</b> Un seul compte</span><span><b>02</b> Suivez vos achats</span><span><b>03</b> Gardez vos références</span></div></div>
+  <section class="seller-form-card"><p class="eyebrow">{{ "NOUVEAU COMPTE CLIENT" if mode == "register" else "ESPACE CLIENT" }}</p><h2>{{ "Créer mon compte" if mode == "register" else "Me connecter" }}</h2><p class="seller-form-lead">{{ "Les champs marqués * sont obligatoires." if mode == "register" else "Connectez-vous pour retrouver votre historique de commandes." }}</p>
+    <form method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+      {% if mode == "register" %}<div class="form-grid"><label>Nom complet *<input name="full_name" value="{{ values.get('full_name', '') }}" autocomplete="name" required maxlength="100"></label><label>Adresse e-mail *<input name="email" type="email" value="{{ values.get('email', '') }}" autocomplete="email" required maxlength="254"></label><label>Téléphone *<input name="phone" type="tel" value="{{ values.get('phone', '') }}" autocomplete="tel" required maxlength="30"></label><label>Mot de passe *<input name="password" type="password" autocomplete="new-password" minlength="10" placeholder="10 caractères minimum" required></label></div>
+      {% else %}<div class="form-grid"><label class="form-wide">Adresse e-mail<input name="email" type="email" autocomplete="email" required></label><label class="form-wide">Mot de passe<input name="password" type="password" autocomplete="current-password" required></label></div>{% endif %}
+      <button class="button button-orange seller-submit" type="submit">{{ "Créer mon compte client" if mode == "register" else "Connexion à mon compte" }} →</button>
+    </form><p class="auth-switch">{% if mode == "register" %}Vous avez déjà un compte ? <a href="{{ url_for('customer_login') }}">Se connecter</a>{% else %}Pas encore de compte ? <a href="{{ url_for('customer_register') }}">Créer un compte client</a>{% endif %}</p>
+    <p class="auth-switch">Vous vendez sur MarketCI ? <a href="{{ url_for('seller_login') }}">Espace vendeur</a></p>
+  </section>
+</main>
+{% endblock %}

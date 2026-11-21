@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Mon compte client — MarketCI{% endblock %}
+{% block content %}
+<main class="page-container customer-dashboard">
+  <header class="dashboard-top"><div><p class="eyebrow">ESPACE CLIENT</p><h1>Bonjour, {{ customer.full_name }}</h1><p class="customer-contact">{{ customer.email }} · {{ customer.phone }}</p></div><form method="post" action="{{ url_for('customer_logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><button class="button button-orange" type="submit">Déconnexion</button></form></header>
+  <section class="metric-grid"><article><span>Mes commandes</span><strong>{{ orders|length }}</strong><small>Historique de mes achats</small></article><article><span>Compte créé le</span><strong>{{ customer.created_at[:10] }}</strong><small>Client MarketCI</small></article></section>
+  <section class="dashboard-panel"><div class="panel-heading"><div><p class="eyebrow">VOTRE ACTIVITÉ</p><h2>Mes commandes</h2></div><a class="button button-orange" href="{{ url_for('home') }}">Continuer mes achats</a></div>
+    {% for order in orders %}
+    <article class="customer-order"><div class="customer-order-heading"><div><strong>{{ order.reference }}</strong><span> · {{ order.created_at }}</span></div><span class="status-pill">{{ order.status }}</span></div><div class="customer-order-items">{% for item in items_by_order[order.id] %}<div><img src="{{ item|image_url }}" alt=""><span>{{ item.product_name }} × {{ item.quantity }}</span><strong>{{ (item.unit_price * item.quantity)|money }} FCFA</strong></div>{% endfor %}</div><div class="customer-order-bottom"><span>Livraison : {{ order.city }}, {{ order.commune }}, {{ order.address }}</span><strong>{{ (order.subtotal + order.delivery_fee)|money }} FCFA</strong></div><p class="payment-state">{{ order.payment_status }}. Consultez la page <a href="{{ url_for('help_page') }}#paiement">Aide</a> pour les modalités de règlement.</p></article>
+    {% else %}<div class="empty-state">Vous n’avez pas encore de commande. <a href="{{ url_for('home') }}">Découvrir les produits MarketCI</a></div>{% endfor %}
+  </section>
+</main>
+{% endblock %}

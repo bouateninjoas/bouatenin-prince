@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} — MarketCI{% endblock %}
+{% block content %}
+<main class="page-container">
+  <p class="breadcrumbs"><a href="{{ url_for('home') }}">Accueil</a> › <a href="{{ url_for('home', category=product.category) }}">{{ product.category }}</a> › {{ product.name }}</p>
+  <section class="product-detail">
+    <div class="detail-gallery"><img class="detail-main-image" src="{{ product|image_url }}" alt="{{ product.name }}"><div class="gallery-thumbs"><img src="{{ product|image_url }}" alt="Vue principale de {{ product.name }}"><img src="{{ product|image_url }}" alt="Détail de {{ product.name }}"><img src="{{ product|image_url }}" alt="Autre vue de {{ product.name }}"></div></div>
+    <div class="detail-info"><h1>{{ product.name }}</h1><p class="detail-rating">★★★★★ <span>4.6 (856 avis)</span></p><div class="detail-price">{{ product.price|money }} FCFA {% if product.old_price > product.price %}<del>{{ product.old_price|money }} FCFA</del><span class="discount">-{{ ((product.old_price-product.price)*100/product.old_price)|round|int }}%</span>{% endif %}</div><span class="stock-note">✓ En stock — {{ product.stock }} disponible(s)</span><p class="detail-description">{{ product.description or "Produit soigneusement sélectionné par un vendeur MarketCI." }}</p>
+      <div class="quantity-control"><button type="button" data-quantity-minus aria-label="Diminuer">−</button><input value="1" min="1" max="{{ product.stock }}" type="number" aria-label="Quantité" data-quantity><button type="button" data-quantity-plus aria-label="Augmenter">＋</button><button class="button button-orange add-cart" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}" data-image="{{ product|image_url }}" type="button">🛒 Ajouter au panier</button></div>
+      <button class="favorite-link" type="button" data-favorite>♡ Ajouter aux favoris</button><div class="secure-note">✓ Commande enregistrée en toute sécurité<br><span>Le paiement sera expliqué avant sa mise en place.</span></div></div>
+  </section>
+</main>
+{% endblock %}

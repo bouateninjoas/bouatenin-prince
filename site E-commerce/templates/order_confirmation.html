@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Commande enregistrée — MarketCI{% endblock %}
+{% block content %}
+<main class="page-container confirmation-page">
+  <div class="confirmation-card"><span class="confirmation-check">✓</span><p class="eyebrow">Commande bien enregistrée</p><h1>Merci, {{ order.customer_name }} !</h1><p>Votre commande <strong>{{ order.reference }}</strong> a été créée. Aucun paiement n’a été prélevé : le paiement en ligne reste à configurer.</p>
+    <div class="confirmation-lines">{% for line in lines %}<div><img src="{{ line|image_url }}" alt=""><span>{{ line.product_name }} × {{ line.quantity }}</span><strong>{{ (line.unit_price * line.quantity)|money }} FCFA</strong></div>{% endfor %}</div>
+    <p class="confirmation-total">Total de la commande <strong>{{ (order.subtotal + order.delivery_fee)|money }} FCFA</strong></p><p class="payment-note">Pour le moment, contactez le vendeur pour confirmer les modalités de règlement et de livraison. Consultez la page Aide.</p>
+    <a class="button button-orange" href="{{ url_for('help_page') }}">Comment utiliser MarketCI</a> <a class="text-link" href="{{ url_for('home') }}">Continuer mes achats</a>
+  </div>
+</main>
+{% endblock %}

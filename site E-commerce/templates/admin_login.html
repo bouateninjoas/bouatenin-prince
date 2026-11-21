@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Administration MarketCI{% endblock %}
+{% block content %}
+<main class="admin-login-page"><section class="admin-login-card">
+  <a class="brand dark-brand" href="{{ url_for('home') }}"><span class="brand-symbol">M</span><span>Market<span>CI</span><small>Administration</small></span></a>
+  <p class="eyebrow">{{ "PREMIÈRE CONFIGURATION" if setup else "ESPACE PRIVÉ" }}</p><h1>{{ "Créer le compte administrateur" if setup else "Connexion administrateur" }}</h1>
+  <p>{{ "Choisissez votre identifiant et un mot de passe solide. Cette configuration ne sera possible qu’une seule fois." if setup else "Connectez-vous pour gérer les vendeurs, les produits et les commandes." }}</p>
+  <form method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token }}"><label>Identifiant<input name="username" required minlength="3" maxlength="50" autocomplete="username"></label><label>Mot de passe<input name="password" type="password" required {% if setup %}minlength="12"{% endif %} autocomplete="{% if setup %}new-password{% else %}current-password{% endif %}"></label><button class="button button-orange" type="submit">{{ "Créer mon compte" if setup else "Se connecter" }} →</button></form>
+  <a class="text-link" href="{{ url_for('home') }}">← Retour à la boutique</a>
+</section></main>
+{% endblock %}

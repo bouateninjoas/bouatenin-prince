@@ -1,0 +1,66 @@
+{% extends "templates/base.html" %}
+{% block title %}MarketCI — La marketplace de Côte d’Ivoire pour tous{% endblock %}
+{% block content %}
+<div class="store-layout">
+  <aside class="category-sidebar">
+    <a class="all-categories" href="{{ url_for('home') }}"><span>☰</span> Toutes les catégories</a>
+    {% for category in categories %}
+      <a class="category-link {% if selected_category == category.name %}selected{% endif %}" href="{{ url_for('home', category=category.name) }}"><span>{{ category.icon }}</span>{{ category.name }}</a>
+    {% endfor %}
+    <a class="seller-sidebar-link" href="{{ url_for('seller_register') }}">＋ Espace vendeur</a>
+  </aside>
+
+  <main class="store-main">
+    <section class="hero-banner">
+      <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1500&q=85" alt="Des clients découvrent les boutiques MarketCI">
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <p class="hero-kicker">LA MARKETPLACE DE CÔTE D’IVOIRE</p>
+        <h1>MarketCI</h1>
+        <h2>La marketplace de Côte d’Ivoire<br><span>pour tous !</span></h2>
+        <div class="hero-promises"><span>✓ Achetez en toute confiance</span><span>✓ Vendez facilement</span><span>✓ Livrez partout en Côte d’Ivoire</span></div>
+        <a class="button button-orange" href="#promotions">Découvrir maintenant <b>→</b></a>
+      </div>
+      <span class="hero-dots" aria-hidden="true">● ○ ○ ○ ○</span>
+    </section>
+
+    <section class="product-section" id="promotions">
+      <div class="section-title"><h2><span class="fire">♨</span> Promotions du moment</h2><a href="#catalogue">Voir tout →</a></div>
+      <div class="deal-layout">
+        <div class="deal-grid">
+          {% for product in deals %}
+          <article class="product-card deal-card">
+            <a class="product-picture" href="{{ url_for('product_detail', product_id=product.id) }}"><img src="{{ product|image_url }}" alt="{{ product.name }}"><span class="discount">-{{ ((product.old_price-product.price)*100/product.old_price)|round|int }}%</span></a>
+            <div class="product-info"><a class="product-name" href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a><div class="rating">★★★★★ <span>4.7 (62 avis)</span></div><p class="old-price">{{ product.old_price|money }} FCFA</p><strong class="price">{{ product.price|money }} FCFA</strong><button class="button button-orange add-cart" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}" data-image="{{ product|image_url }}" type="button">Ajouter au panier</button></div>
+          </article>
+          {% endfor %}
+        </div>
+        <a class="delivery-promo" href="{{ url_for('help_page') }}#livraison"><span class="delivery-icon">♧</span><strong>Livraison<br>en Côte d’Ivoire</strong><span>Partout en CI,<br>avec nos vendeurs</span><b>→</b></a>
+      </div>
+    </section>
+
+    <section class="product-section category-strip">
+      <div class="section-title"><h2>Catégories populaires</h2><a href="#catalogue">Voir tout →</a></div>
+      <div class="popular-grid">
+        {% for category in categories[:8] %}
+        <a class="popular-card" href="{{ url_for('home', category=category.name) }}"><span>{{ category.icon }}</span><strong>{{ category.name.split('&')[0] }}</strong></a>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="product-section" id="catalogue">
+      <div class="section-title"><h2>{{ "Résultats de recherche" if search_query else selected_category or "Tous les produits" }}</h2><span class="catalogue-count">{{ products|length }} produits</span></div>
+      {% if products %}
+      <div class="catalogue-grid">
+        {% for product in products %}
+        <article class="product-card">
+          <a class="product-picture" href="{{ url_for('product_detail', product_id=product.id) }}"><img src="{{ product|image_url }}" alt="{{ product.name }}" loading="lazy">{% if product.old_price > product.price %}<span class="discount">-{{ ((product.old_price-product.price)*100/product.old_price)|round|int }}%</span>{% endif %}</a>
+          <div class="product-info"><a class="product-name" href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.name }}</a><div class="rating">★★★★★ <span>4.7 (62 avis)</span></div><strong class="price">{{ product.price|money }} FCFA</strong><span class="stock-note">✓ En stock</span><button class="button button-orange add-cart" data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}" data-image="{{ product|image_url }}" type="button">Ajouter au panier</button></div>
+        </article>
+        {% endfor %}
+      </div>
+      {% else %}<div class="empty-state">Aucun produit trouvé. <a href="{{ url_for('home') }}">Voir toute la boutique</a></div>{% endif %}
+    </section>
+  </main>
+</div>
+{% endblock %}
