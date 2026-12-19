@@ -143,6 +143,60 @@
         </div>
       </section>
 
+      <section class="admin-section" id="refunds">
+        <div class="admin-section-heading">
+          <div><p class="eyebrow">Après-vente</p><h2>Remboursements <span class="admin-count">{{ refund_summary["total"] }}</span></h2></div>
+        </div>
+        <p class="admin-refund-note">Suivi manuel uniquement : MarketCI n’effectue aucun paiement ni transfert d’argent. Le statut « Remboursé » signifie que tu as déjà remboursé le client en dehors du site.</p>
+        <div class="admin-refund-summary">
+          <div><span>À traiter</span><strong>{{ refund_summary["pending"] }}</strong></div>
+          <div><span>Montant marqué remboursé</span><strong>{{ "{:,}".format(refund_summary["refunded_amount"]).replace(",", " ") }} FCFA</strong></div>
+        </div>
+        <details class="admin-add-refund">
+          <summary class="form-submit">Enregistrer une demande <span aria-hidden="true">＋</span></summary>
+          <form action="{{ url_for('admin_create_refund') }}" method="post" class="admin-refund-form">
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+            <div class="form-grid">
+              <div class="form-field"><label for="refund-customer-name">Nom du client</label><input id="refund-customer-name" name="customer_name" maxlength="100" required></div>
+              <div class="form-field"><label for="refund-customer-email">E-mail</label><input id="refund-customer-email" name="customer_email" type="email" maxlength="254" required></div>
+              <div class="form-field"><label for="refund-customer-phone">Téléphone Mobile Money</label><input id="refund-customer-phone" name="customer_phone" type="tel" maxlength="20" placeholder="+225 07 00 00 00 00" required></div>
+              <div class="form-field"><label for="refund-order-reference">Référence de commande</label><input id="refund-order-reference" name="order_reference" maxlength="100" required></div>
+              <div class="form-field"><label for="refund-amount">Montant à rembourser (FCFA)</label><input id="refund-amount" name="amount" type="number" min="1" max="999999999" required></div>
+              <div class="form-field full-width"><label for="refund-reason">Motif de la demande</label><textarea id="refund-reason" name="reason" rows="3" maxlength="1000" required></textarea></div>
+            </div>
+            <button class="form-submit" type="submit">Enregistrer la demande</button>
+          </form>
+        </details>
+        <div class="admin-refund-list">
+          {% for refund in refunds %}
+            <article class="admin-refund-card">
+              <div class="admin-refund-top">
+                <div><span class="admin-refund-reference">{{ refund["order_reference"] }}</span><time>{{ refund["created_at"] }}</time></div>
+                <span class="admin-refund-status status-{{ refund['status'] }}">{{ {"pending": "À traiter", "approved": "Accepté", "rejected": "Refusé", "refunded": "Remboursé manuellement"}.get(refund["status"], refund["status"]) }}</span>
+              </div>
+              <div class="admin-refund-details">
+                <div><strong>{{ refund["customer_name"] }}</strong><a href="mailto:{{ refund['customer_email'] }}">{{ refund["customer_email"] }}</a><span>{{ refund["customer_phone"] }}</span></div>
+                <strong class="admin-refund-amount">{{ "{:,}".format(refund["amount"]).replace(",", " ") }} FCFA</strong>
+              </div>
+              <p class="admin-message">{{ refund["reason"] }}</p>
+              <form class="admin-refund-update" action="{{ url_for('admin_update_refund_status', refund_id=refund['id']) }}" method="post">
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token }}">
+                <label for="refund-status-{{ refund['id'] }}">Mettre à jour le statut</label>
+                <select id="refund-status-{{ refund['id'] }}" name="status">
+                  <option value="pending" {% if refund["status"] == "pending" %}selected{% endif %}>À traiter</option>
+                  <option value="approved" {% if refund["status"] == "approved" %}selected{% endif %}>Accepté</option>
+                  <option value="rejected" {% if refund["status"] == "rejected" %}selected{% endif %}>Refusé</option>
+                  <option value="refunded" {% if refund["status"] == "refunded" %}selected{% endif %}>Remboursé manuellement</option>
+                </select>
+                <button class="admin-small-button" type="submit">Enregistrer</button>
+              </form>
+            </article>
+          {% else %}
+            <p class="admin-empty">Aucune demande de remboursement enregistrée.</p>
+          {% endfor %}
+        </div>
+      </section>
+
       <section class="admin-section" id="inquiries">
         <div class="admin-section-heading"><div><p class="eyebrow">Messages enregistrés</p><h2>Demandes reçues <span class="admin-count">{{ inquiries|length }}</span></h2></div></div>
         <div class="admin-inquiry-list">

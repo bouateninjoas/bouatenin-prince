@@ -3,18 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17181c">
+<meta name="description" content="MarketCI, la marketplace de Côte d'Ivoire pour acheter et vendre facilement.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="alternate icon" href="favicon.svg">
+<link rel="apple-touch-icon" href="favicon.svg">
+<link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website">
+<meta property="og:title" content="MarketCI | Marketplace ivoirienne">
+<meta property="og:description" content="Achetez, vendez et livrez partout en Côte d’Ivoire.">
+<meta property="og:image" content="favicon.svg">
 <link rel="stylesheet" href="style.css">
 <script src="script.js" defer></script>
-<title>MarketCI – Achetez. Vendez. Gagnez.</title>
+<title>MarketCI | Marketplace ivoirienne</title>
 </head>
 <body>
 <header id="hd"></header>
 <main id="app"></main>
 <footer>
- <div><div class="logo" style="color:#fff"><i>🛍️</i>MarketCI</div>Achetez. Vendez. Gagnez.</div>
+ <div>
+  <div class="logo" onclick="go('home')" aria-label="Accueil MarketCI" style="color:#fff">
+   <span class="logo-mark" aria-hidden="true">
+    <svg viewBox="0 0 48 48" role="img">
+     <path class="bag" d="M11 16h26l-2.2 23H13.2L11 16Z"/>
+     <path class="handle" d="M18 17v-3.5C18 9.5 20.7 7 24 7s6 2.5 6 6.5V17"/>
+     <path class="m" d="M16.5 32.5V22l7.5 7 7.5-7v10.5"/>
+    </svg>
+   </span>
+   <span class="brand-name">Market<span>CI</span></span>
+  </div>
+  Achetez. Vendez. Gagnez.
+ </div>
  <div><b style="color:#fff">Liens utiles</b><br><a onclick="go('home')">Accueil</a> | <a onclick="go('seller-signup')">Vendre</a> | <a onclick="go('signup')">S’inscrire</a></div>
- <div><b style="color:#fff">Service client</b><br>FAQ | Livraison | Retours | Assistance</div>
+ <div><b style="color:#fff">Service client</b><br><a href="#support">Assistance</a> | <a href="mailto:bouateninjoas@gmail.com?subject=Demande%20MarketCI">Contacter par e-mail</a></div>
  <div style="width:100%;color:#999">© 2026 MarketCI. Tous droits réservés. | Côte d’Ivoire</div>
 </footer>
 <div id="toast"></div>
 </body>
+</html>

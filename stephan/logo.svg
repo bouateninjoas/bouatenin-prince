@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Logo Steph Boutique">
+  <rect width="512" height="512" rx="112" fill="#171713"/>
+  <circle cx="256" cy="256" r="174" fill="#605BF6"/>
+  <circle cx="256" cy="256" r="92" fill="#171713"/>
+  <circle cx="256" cy="256" r="58" fill="#D9FF67"/>
+  <path d="M154 166c25-34 57-51 96-51 47 0 86 20 117 60l-55 40c-17-21-37-31-61-31-15 0-28 4-37 12-10 8-14 18-14 30 0 15 8 27 24 35 16 9 36 15 61 20 41 8 68 23 83 44 15 22 17 48 6 79-11 31-34 54-69 70-35 15-73 18-114 8-42-10-75-31-100-64l58-43c29 38 61 57 97 57 21 0 37-4 49-12 12-9 18-20 18-34 0-13-7-24-21-31-14-8-35-14-64-19-43-8-73-23-90-46-17-23-21-51-12-84z" fill="#FFFFFF" transform="scale(.62) translate(156 142)"/>
+  <text x="256" y="303" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="150" font-weight="800" letter-spacing="-14" fill="#FFFFFF">SB</text>
+</svg>

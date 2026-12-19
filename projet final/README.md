@@ -36,9 +36,10 @@ Connectez-vous sur `/admin` pour :
 
 - créer, modifier et supprimer des catégories ;
 - créer, modifier et supprimer des produits du catalogue ;
+- enregistrer et suivre manuellement les demandes de remboursement ;
 - lire les demandes d’information, les contacts et les demandes de vendeurs.
 
-Les demandes des formulaires sont persistées dans SQLite. Le serveur applique une validation côté serveur, une limite de taille, une limite de fréquence pour les formulaires publics, une protection anti-spam simple, des jetons CSRF sur les formulaires d’administration et un verrouillage temporaire après plusieurs connexions échouées. Les mots de passe et clés sont fournis par variables d’environnement et ne sont pas enregistrés dans le dépôt.
+Les demandes des formulaires et le suivi des remboursements sont persistés dans SQLite. Le suivi des remboursements est manuel : marquer une demande comme « Remboursé manuellement » ne déclenche aucun paiement ou transfert Mobile Money. Le site ne gère pas encore les commandes ni les paiements. Le serveur applique une validation côté serveur, une limite de taille, une limite de fréquence pour les formulaires publics, une protection anti-spam simple, des jetons CSRF sur les formulaires d’administration et un verrouillage temporaire après plusieurs connexions échouées. Les mots de passe et clés sont fournis par variables d’environnement et ne sont pas enregistrés dans le dépôt.
 
 ## API
 

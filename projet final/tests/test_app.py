@@ -359,6 +359,74 @@ class MarketCITestCase(unittest.TestCase):
         self.assertEqual(mark_read.status_code, 200)
         self.assertIn("Lu".encode(), mark_read.data)
 
+    def test_admin_manual_refund_tracking_and_validation(self):
+        self.login()
+        csrf = self.csrf_token("/admin")
+        payload = {
+            "_csrf_token": csrf,
+            "customer_name": "Awa Kouassi",
+            "customer_email": "AWA@example.ci",
+            "customer_phone": "+225 07 00 00 00 00",
+            "order_reference": "MCI-1042",
+            "amount": "12500",
+            "reason": "Commande annulée par le client.",
+        }
+
+        created = self.client.post(
+            "/admin/refunds", data=payload, follow_redirects=True
+        )
+        self.assertEqual(created.status_code, 200)
+        self.assertIn("MCI-1042".encode(), created.data)
+        self.assertIn("suivi manuel".encode(), created.data.lower())
+        self.assertIn("12 500 FCFA".encode(), created.data)
+
+        with self.app.app_context():
+            from app import get_db
+
+            refund = get_db().execute(
+                "SELECT id, customer_email, amount, status FROM refunds"
+            ).fetchone()
+            self.assertEqual(refund["customer_email"], "awa@example.ci")
+            self.assertEqual(refund["amount"], 12500)
+            self.assertEqual(refund["status"], "pending")
+            refund_id = refund["id"]
+
+        updated = self.client.post(
+            f"/admin/refunds/{refund_id}/status",
+            data={"_csrf_token": csrf, "status": "refunded"},
+            follow_redirects=True,
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertIn("Remboursé manuellement".encode(), updated.data)
+        self.assertIn("12 500 FCFA".encode(), updated.data)
+
+        invalid_status = self.client.post(
+            f"/admin/refunds/{refund_id}/status",
+            data={"_csrf_token": csrf, "status": "paid-by-site"},
+            follow_redirects=True,
+        )
+        self.assertIn("statut de remboursement valide".encode(), invalid_status.data)
+
+        invalid_amount = self.client.post(
+            "/admin/refunds",
+            data={**payload, "amount": "0"},
+            follow_redirects=True,
+        )
+        self.assertIn("montant doit être un nombre positif".encode(), invalid_amount.data)
+        with self.app.app_context():
+            from app import get_db
+
+            self.assertEqual(
+                get_db().execute("SELECT COUNT(*) FROM refunds").fetchone()[0],
+                1,
+            )
+
+        missing_csrf = self.client.post(
+            "/admin/refunds",
+            data={key: value for key, value in payload.items() if key != "_csrf_token"},
+        )
+        self.assertEqual(missing_csrf.status_code, 400)
+
     def test_login_lockout(self):
         csrf = self.csrf_token()
         for attempt in range(5):

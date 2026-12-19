@@ -39,6 +39,7 @@ STATIC_FILES = {"admin.js", "forms.js", "script.js", "style.css"}
 IMAGE_ID_PATTERN = re.compile(r"photo-[A-Za-z0-9-]{3,100}\Z")
 EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+\Z")
 INQUIRY_TYPES = {"contact", "information", "seller"}
+REFUND_STATUSES = {"pending", "approved", "rejected", "refunded"}
 MAX_SUBMISSIONS_PER_HOUR = 10
 MAX_LOGIN_ATTEMPTS = 5
 LOGIN_LOCK_SECONDS = 15 * 60
@@ -142,6 +143,20 @@ def init_db():
                 message TEXT NOT NULL DEFAULT '',
                 is_read INTEGER NOT NULL DEFAULT 0 CHECK (is_read IN (0, 1)),
                 created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+            );
+
+            CREATE TABLE IF NOT EXISTS refunds (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                customer_name TEXT NOT NULL,
+                customer_email TEXT NOT NULL,
+                customer_phone TEXT NOT NULL,
+                order_reference TEXT NOT NULL,
+                amount INTEGER NOT NULL CHECK (amount > 0),
+                reason TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending'
+                    CHECK (status IN ('pending', 'approved', 'rejected', 'refunded')),
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
             );
 
             CREATE TABLE IF NOT EXISTS submission_events (
@@ -355,6 +370,37 @@ def _parse_category(data):
     if not icon or len(icon) > 8:
         return None, "L’icône de la catégorie n’est pas valide."
     return {"name": name, "icon": icon}, None
+
+
+def _parse_refund(data):
+    customer_name = str(data.get("customer_name", "")).strip()
+    customer_email = str(data.get("customer_email", "")).strip().lower()
+    customer_phone = str(data.get("customer_phone", "")).strip()
+    order_reference = str(data.get("order_reference", "")).strip()
+    raw_amount = str(data.get("amount", "")).strip()
+    reason = str(data.get("reason", "")).strip()
+
+    if not customer_name or len(customer_name) > 100:
+        return None, "Le nom du client doit contenir entre 1 et 100 caractères."
+    if len(customer_email) > 254 or not EMAIL_PATTERN.fullmatch(customer_email):
+        return None, "Saisissez une adresse e-mail valide."
+    if not re.fullmatch(r"[0-9+(). -]{7,20}", customer_phone):
+        return None, "Saisissez un numéro de téléphone valide."
+    if not order_reference or len(order_reference) > 100:
+        return None, "La référence de commande doit contenir entre 1 et 100 caractères."
+    if not re.fullmatch(r"[0-9]{1,9}", raw_amount) or int(raw_amount) < 1:
+        return None, "Le montant doit être un nombre positif en FCFA."
+    if not reason or len(reason) > 1000:
+        return None, "Le motif doit contenir entre 1 et 1 000 caractères."
+
+    return {
+        "customer_name": customer_name,
+        "customer_email": customer_email,
+        "customer_phone": customer_phone,
+        "order_reference": order_reference,
+        "amount": int(raw_amount),
+        "reason": reason,
+    }, None
 
 
 def _configured_admin_exists():
@@ -736,14 +782,90 @@ def create_app(test_config=None):
                 LIMIT 200
                 """
             ).fetchall()
+            refunds = connection.execute(
+                """
+                SELECT id, customer_name, customer_email, customer_phone,
+                    order_reference, amount, reason, status, created_at, updated_at
+                FROM refunds
+                ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END,
+                    created_at DESC
+                LIMIT 200
+                """
+            ).fetchall()
+            refund_summary = connection.execute(
+                """
+                SELECT
+                    COUNT(*) AS total,
+                    SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
+                    COALESCE(SUM(CASE WHEN status = 'refunded' THEN amount ELSE 0 END), 0)
+                        AS refunded_amount
+                FROM refunds
+                """
+            ).fetchone()
         return render_template(
             "admin.html",
             page="dashboard",
             categories=categories,
             products=products,
             inquiries=inquiries,
+            refunds=refunds,
+            refund_summary=refund_summary,
             csrf_token=_csrf_token(),
         )
+
+    @app.post("/admin/refunds")
+    @_admin_required
+    def admin_create_refund():
+        if not _valid_csrf_token():
+            abort(400, description="Le formulaire a expiré. Rechargez la page.")
+        refund, error = _parse_refund(request.form)
+        if error:
+            flash(error, "error")
+        else:
+            with get_db() as connection:
+                connection.execute(
+                    """
+                    INSERT INTO refunds (
+                        customer_name, customer_email, customer_phone,
+                        order_reference, amount, reason
+                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        refund["customer_name"],
+                        refund["customer_email"],
+                        refund["customer_phone"],
+                        refund["order_reference"],
+                        refund["amount"],
+                        refund["reason"],
+                    ),
+                )
+            flash("La demande de remboursement a été enregistrée.", "success")
+        return redirect(url_for("admin_dashboard") + "#refunds")
+
+    @app.post("/admin/refunds/<int:refund_id>/status")
+    @_admin_required
+    def admin_update_refund_status(refund_id):
+        if not _valid_csrf_token():
+            abort(400, description="Le formulaire a expiré. Rechargez la page.")
+        status = request.form.get("status", "")
+        if status not in REFUND_STATUSES:
+            flash("Choisissez un statut de remboursement valide.", "error")
+        else:
+            with get_db() as connection:
+                cursor = connection.execute(
+                    """
+                    UPDATE refunds SET status = ?, updated_at = CURRENT_TIMESTAMP
+                    WHERE id = ?
+                    """,
+                    (status, refund_id),
+                )
+            flash(
+                "Le statut du remboursement a été mis à jour."
+                if cursor.rowcount
+                else "Cette demande de remboursement n’existe plus.",
+                "success" if cursor.rowcount else "error",
+            )
+        return redirect(url_for("admin_dashboard") + "#refunds")
 
     @app.post("/admin/products")
     @_admin_required
